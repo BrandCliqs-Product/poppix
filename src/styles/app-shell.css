@@ -1,0 +1,138 @@
+/* App Shell, Auth, Cards, Alerts & LinkedIn 3-Column Layout */
+.pp-auth-wrap {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem var(--gutter);
+  background: radial-gradient(700px 400px at 50% 0%, rgba(151, 196, 89, 0.14), transparent 70%), var(--bg);
+}
+.pp-auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  box-shadow: var(--shadow);
+  animation: rise 0.45s var(--ease) both;
+}
+.pp-auth-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.pp-auth-head h1 { font-size: 1.65rem; }
+.pp-auth-head p { color: var(--text-muted); font-size: 0.95rem; }
+
+.pp-form { display: grid; gap: 1rem; }
+.pp-field { display: grid; gap: 0.35rem; }
+.pp-field label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+.pp-input, .pp-textarea, .pp-select {
+  width: 100%;
+  background: var(--bg-alt);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.72rem 0.9rem;
+  color: var(--text);
+  font-size: 0.95rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.pp-input:focus, .pp-textarea:focus, .pp-select:focus {
+  outline: none;
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px rgba(151, 196, 89, 0.18);
+}
+.pp-field-err { color: var(--error); font-size: 0.8rem; }
+
+.pp-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.78rem 0.95rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin-bottom: 1rem;
+}
+.pp-alert-err { background: rgba(255, 122, 107, 0.12); border: 1px solid rgba(255, 122, 107, 0.35); color: #ffb3aa; }
+.pp-alert-ok { background: rgba(151, 196, 89, 0.14); border: 1px solid rgba(151, 196, 89, 0.4); color: var(--lime-bright); }
+
+.pp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+.pp-card-hover { transition: border-color 0.2s, transform 0.2s; }
+.pp-card-hover:hover { border-color: rgba(151, 196, 89, 0.35); }
+
+.pp-row-gap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.pp-between { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.pp-muted { color: var(--text-muted); font-size: 0.9rem; }
+.pp-dim { color: var(--text-dim); font-size: 0.82rem; }
+.pp-empty { text-align: center; padding: 2.5rem 1.5rem; display: grid; place-items: center; gap: 0.8rem; }
+.pp-empty-icon { width: 2.4rem; height: 2.4rem; color: var(--lime); }
+
+/* LinkedIn-Style App Shell */
+.pp-shell { min-height: 100vh; background: var(--bg); padding-top: 64px; padding-bottom: 4.5rem; }
+.pp-topnav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 90;
+  height: 64px; background: rgba(18, 18, 17, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.pp-topnav-inner {
+  max-width: var(--container); height: 100%; margin: 0 auto; padding: 0 var(--gutter);
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.pp-search {
+  flex: 1; max-width: 300px; position: relative; display: flex; align-items: center;
+}
+.pp-search svg { position: absolute; left: 0.8rem; width: 1rem; height: 1rem; color: var(--text-dim); }
+.pp-search input {
+  width: 100%; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0.48rem 0.9rem 0.48rem 2.3rem; font-size: 0.88rem; color: var(--text);
+}
+.pp-search input:focus { outline: none; border-color: var(--lime); }
+
+.pp-nav-tabs { display: flex; align-items: center; gap: 0.25rem; }
+.pp-nav-tab {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.15rem;
+  padding: 0.4rem 0.85rem; border-radius: var(--radius-sm);
+  color: var(--text-muted); font-size: 0.74rem; font-weight: 600; transition: color 0.2s, background 0.2s;
+}
+.pp-nav-tab svg { width: 1.2rem; height: 1.2rem; }
+.pp-nav-tab:hover, .pp-nav-tab.active { color: var(--lime); background: rgba(151, 196, 89, 0.1); }
+.pp-badge {
+  position: absolute; top: 2px; right: 8px; min-width: 16px; height: 16px;
+  padding: 0 4px; border-radius: 999px; background: var(--lime); color: #111;
+  font-size: 0.68rem; font-weight: 800; display: grid; place-items: center;
+}
+
+.pp-grid {
+  max-width: var(--container); margin: 1.5rem auto 0; padding: 0 var(--gutter);
+  display: grid; grid-template-columns: 260px minmax(0, 1fr) 300px; gap: 1.25rem; align-items: start;
+}
+.pp-rail { position: sticky; top: 82px; display: grid; gap: 1rem; }
+.pp-main { display: grid; gap: 1rem; min-width: 0; }
+
+.pp-mobile-bar {
+  display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
+  background: rgba(18, 18, 17, 0.96); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border); padding: 0.35rem 0.5rem;
+  justify-content: space-around;
+}
+
+@media (max-width: 1080px) {
+  .pp-grid { grid-template-columns: 220px minmax(0, 1fr); }
+  .pp-right-rail { display: none; }
+}
+@media (max-width: 768px) {
+  .pp-grid { grid-template-columns: 1fr; }
+  .pp-left-rail { display: none; }
+  .pp-nav-tabs { display: none; }
+  .pp-mobile-bar { display: flex; }
+  .pp-search { max-width: none; }
+}

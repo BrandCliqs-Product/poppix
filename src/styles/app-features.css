@@ -1,0 +1,111 @@
+/* Feed, Profile, Connect, Chat, POP Care Widget & Admin Styles */
+.pp-avatar {
+  width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+  background: var(--surface-2); border: 2px solid rgba(151, 196, 89, 0.4);
+  display: grid; place-items: center; font-weight: 800; color: var(--lime); flex-shrink: 0;
+  overflow: hidden;
+}
+.pp-avatar-lg { width: 84px; height: 84px; font-size: 1.6rem; }
+.pp-cover {
+  height: 76px; border-radius: var(--radius) var(--radius) 0 0;
+  background: linear-gradient(135deg, #2d2d2b 0%, rgba(151, 196, 89, 0.32) 100%);
+  background-size: cover; background-position: center;
+}
+.pp-cover-lg { height: 160px; }
+
+.pp-tabs {
+  display: flex; gap: 0.4rem; padding: 0.3rem;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+}
+.pp-tab {
+  flex: 1; padding: 0.52rem 0.9rem; border-radius: 8px; border: none;
+  background: transparent; color: var(--text-muted); font-weight: 600; font-size: 0.88rem; cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.pp-tab.active { background: var(--lime); color: #111; }
+
+.pp-post-actions {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem;
+  padding-top: 0.75rem; margin-top: 0.75rem; border-top: 1px solid var(--border);
+}
+.pp-act-btn {
+  display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+  padding: 0.5rem; border-radius: 8px; border: none; background: transparent;
+  color: var(--text-muted); font-size: 0.86rem; font-weight: 600; cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.pp-act-btn:hover { background: var(--surface-2); color: var(--text); }
+.pp-act-btn.liked { color: var(--lime); background: rgba(151, 196, 89, 0.12); }
+
+.pp-media-preview {
+  position: relative; border-radius: var(--radius-sm); overflow: hidden;
+  border: 1px solid var(--border-strong); max-height: 420px; background: #000;
+}
+.pp-media-preview img, .pp-media-preview video {
+  width: 100%; max-height: 420px; object-fit: contain; margin: 0 auto;
+}
+
+.pp-pill {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.28rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+  background: rgba(151, 196, 89, 0.14); color: var(--lime); border: 1px solid rgba(151, 196, 89, 0.3);
+}
+
+/* Chat Split View */
+.pp-chat-grid {
+  display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 1rem;
+  height: calc(100vh - 150px); min-height: 460px;
+}
+.pp-chat-pane {
+  display: flex; flex-direction: column; height: 100%; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.pp-chat-msgs { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.pp-bubble {
+  max-width: 78%; padding: 0.6rem 0.9rem; border-radius: 14px; font-size: 0.9rem; line-height: 1.45;
+}
+.pp-bubble.me { align-self: flex-end; background: var(--lime); color: #111; font-weight: 500; }
+.pp-bubble.them { align-self: flex-start; background: var(--surface-2); color: var(--text); }
+
+/* POP Care Corner Widget */
+.pp-care-fab {
+  position: fixed; right: 1.25rem; bottom: 5rem; z-index: 95;
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.7rem 1rem; border-radius: 999px; border: 1px solid rgba(151, 196, 89, 0.5);
+  background: var(--charcoal); color: var(--lime); font-weight: 700; font-size: 0.88rem;
+  box-shadow: var(--glow); cursor: pointer;
+}
+.pp-care-box {
+  position: fixed; right: 1.25rem; bottom: 8.6rem; z-index: 96;
+  width: min(350px, calc(100vw - 2.5rem)); max-height: 480px;
+  background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  display: flex; flex-direction: column; overflow: hidden; animation: rise 0.25s var(--ease) both;
+}
+
+/* Modal Backdrop */
+.pp-modal-bg {
+  position: fixed; inset: 0; z-index: 120; background: rgba(0, 0, 0, 0.72);
+  display: grid; place-items: center; padding: 1rem;
+}
+.pp-modal {
+  width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow);
+}
+
+/* Admin Layout */
+.pp-admin-grid {
+  max-width: var(--container); margin: 1.5rem auto; padding: 0 var(--gutter);
+  display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 1.25rem;
+}
+.pp-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.9rem; }
+
+@media (min-width: 769px) {
+  .pp-care-fab { bottom: 1.5rem; }
+  .pp-care-box { bottom: 5.2rem; }
+}
+@media (max-width: 768px) {
+  .pp-chat-grid { grid-template-columns: 1fr; height: auto; }
+  .pp-admin-grid { grid-template-columns: 1fr; }
+}

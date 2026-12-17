@@ -2,8 +2,8 @@ import type { NavItem, RoleItem, SpaceItem } from "./types";
 
 export const LINKS = {
   getApp: null as string | null,
-  login: null as string | null,
-  signup: null as string | null,
+  login: "/login",
+  signup: "/signup",
   careers: null as string | null,
 };
 

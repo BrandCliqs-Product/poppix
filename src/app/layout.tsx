@@ -10,6 +10,8 @@ import "../styles/animations.css";
 import "../styles/previews-core.css";
 import "../styles/previews-extra.css";
 import "../styles/responsive.css";
+import "../styles/app-shell.css";
+import "../styles/app-features.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
