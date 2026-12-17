@@ -1,0 +1,266 @@
+@media(prefers-reduced-motion:reduce) {
+  html {
+  scroll-behavior:auto
+}
+*,*:before,*:after {
+  animation:none!important;
+  transition-duration:.01ms!important
+}
+.reveal {
+  opacity:1;
+  transform:none
+}
+
+}
+@media(max-width:1080px) {
+  .role-grid {
+  grid-template-columns:repeat(3,1fr)
+}
+.why-grid {
+  grid-template-columns:repeat(2,1fr)
+}
+.crew {
+  grid-template-columns:1fr
+}
+.footer-top {
+  grid-template-columns:repeat(3,1fr)
+}
+.footer-brand {
+  grid-column:1 / -1
+}
+.explorer {
+  grid-template-columns:1fr
+}
+.space-tabs {
+  position:static;
+  flex-direction:row;
+  overflow-x:auto;
+  scrollbar-width:none;
+  padding-bottom:.2rem
+}
+.space-tabs::-webkit-scrollbar {
+  display:none
+}
+.space-tab {
+  flex:0 0 auto
+}
+.space-tab:hover {
+  transform:none
+}
+.autoplay-toggle {
+  align-self:center;
+  margin-top:0;
+  flex:0 0 auto
+}
+
+}
+@media(max-width:960px) {
+  .nav-toggle {
+  display:flex
+}
+.main-nav {
+  position:fixed;
+  top:var(--header-h);
+  left:0;
+  right:0;
+  height:calc(100dvh - var(--header-h));
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  gap:1.5rem;
+  padding:1.5rem var(--gutter) 2rem;
+  background:#0e0e0d;
+  visibility:hidden;
+  transform:translate(100%);
+  transition:transform .4s var(--ease),visibility .4s;
+  overflow-y:auto
+}
+.main-nav.open {
+  transform:none;
+  visibility:visible
+}
+.nav-links {
+  flex-direction:column;
+  gap:0
+}
+.nav-links a {
+  display:block;
+  padding:1rem 0;
+  font-size:1.15rem;
+  border-bottom:1px solid var(--border)
+}
+.nav-links a:after {
+  display:none
+}
+.nav-links a.active {
+  color:var(--lime)
+}
+.nav-actions {
+  flex-direction:column;
+  align-items:stretch;
+  gap:.7rem
+}
+.nav-app {
+  border:1px solid var(--border-strong);
+  border-radius:999px;
+  justify-content:center;
+  margin:0;
+  padding:.75rem
+}
+.nav-actions .btn {
+  padding:.8rem
+}
+.nav-actions .btn-ghost {
+  border-color:var(--border-strong)
+}
+body.menu-open {
+  overflow:hidden
+}
+.site-header.menu-open {
+  background:#0e0e0d;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  border-color:var(--border)
+}
+.hero-inner {
+  grid-template-columns:1fr;
+  text-align:center
+}
+.hero-sub {
+  margin-inline:auto
+}
+.hero-ctas {
+  justify-content:center
+}
+.hero-visual {
+  max-width:420px;
+  margin-top:1rem
+}
+.space-panel {
+  grid-template-columns:1fr;
+  min-height:0
+}
+.story,.contact-inner {
+  grid-template-columns:1fr
+}
+.role-panel-inner {
+  grid-template-columns:auto 1fr
+}
+.role-panel-actions {
+  grid-column:1 / -1
+}
+.cta-inner {
+  grid-template-columns:auto 1fr
+}
+.cta-actions {
+  grid-column:1 / -1
+}
+
+}
+@media(max-width:600px) {
+  :root {
+  --header-h: 64px
+}
+.brand {
+  font-size:1.25rem
+}
+.brand-mark {
+  width:32px;
+  height:32px
+}
+.role-grid {
+  grid-template-columns:repeat(2,1fr);
+  gap:.7rem
+}
+.role-card {
+  padding:1.1rem .95rem
+}
+.role-tick {
+  top:.7rem;
+  right:.7rem
+}
+.role-panel-inner {
+  grid-template-columns:1fr;
+  text-align:center;
+  justify-items:center;
+  padding:1.3rem
+}
+.role-panel-actions {
+  justify-content:center
+}
+.why-grid,.field-row {
+  grid-template-columns:1fr
+}
+.field-row {
+  gap:0
+}
+.crew-grid {
+  grid-template-columns:repeat(2,1fr)
+}
+.footer-top {
+  grid-template-columns:1fr 1fr
+}
+.footer-col:last-child {
+  grid-column:1 / -1
+}
+.footer-bottom {
+  flex-direction:column
+}
+.hero-ctas .btn {
+  width:100%
+}
+.float-chip {
+  font-size:.74rem;
+  padding:.4rem .7rem
+}
+.chip-e {
+  right:-2%
+}
+.chip-c {
+  left:0
+}
+.space-tab {
+  padding:.6rem .8rem;
+  gap:.6rem
+}
+.space-tab-icon {
+  width:34px;
+  height:34px
+}
+.space-panel {
+  padding:1rem
+}
+.space-visual {
+  padding:3.2rem .8rem 1rem;
+  min-height:340px
+}
+.pv-popspace {
+  height:340px
+}
+.pv-profile,.pv-chat {
+  width:78%
+}
+.pv-smm .hub {
+  width:240px;
+  height:240px
+}
+.ins-rings {
+  width:210px;
+  height:210px
+}
+.care-topics {
+  grid-template-columns:1fr
+}
+.cta-inner {
+  grid-template-columns:1fr;
+  text-align:center;
+  justify-items:center
+}
+.cta-actions {
+  justify-content:center
+}
+.vm-flip {
+  min-height:200px
+}
+
+}
