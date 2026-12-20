@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   FileText,
   Home,
-  Lightbulb,
   MessageSquare,
   Search,
   Settings,
@@ -21,9 +20,14 @@ import type { Profile } from "@/types/app";
 interface TopNavProps {
   profile: Profile | null;
   unreadMessages: number;
+  pendingRequests: number;
 }
 
-export function TopNav({ profile, unreadMessages }: TopNavProps) {
+export function TopNav({
+  profile,
+  unreadMessages,
+  pendingRequests,
+}: TopNavProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -37,7 +41,12 @@ export function TopNav({ profile, unreadMessages }: TopNavProps) {
 
   const navItems = [
     { href: "/feed", label: "Pop Space", icon: Home },
-    { href: "/connect", label: "Pop Connect", icon: Users },
+    {
+      href: "/connect",
+      label: "Pop Connect",
+      icon: Users,
+      badge: pendingRequests > 0 ? pendingRequests : undefined,
+    },
     {
       href: "/chat",
       label: "Chat",
@@ -45,7 +54,6 @@ export function TopNav({ profile, unreadMessages }: TopNavProps) {
       badge: unreadMessages > 0 ? unreadMessages : undefined,
     },
     { href: "/content-lab", label: "Content Lab", icon: Video },
-    { href: "/insights", label: "Insights", icon: Lightbulb },
     { href: "/my-posts", label: "My Posts", icon: FileText },
   ];
 
@@ -124,7 +132,7 @@ export function TopNav({ profile, unreadMessages }: TopNavProps) {
       <nav className="pp-mobile-bar" aria-label="Mobile navigation">
         {[
           { href: "/feed", label: "Feed", icon: Home },
-          { href: "/connect", label: "Connect", icon: Users },
+          { href: "/connect", label: "Connect", icon: Users, badge: pendingRequests },
           { href: "/chat", label: "Chat", icon: MessageSquare, badge: unreadMessages },
           { href: "/content-lab", label: "Lab", icon: Video },
           { href: "/profile", label: "Me", icon: User },

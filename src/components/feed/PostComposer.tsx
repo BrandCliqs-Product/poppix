@@ -8,6 +8,14 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { validatePostMediaFile } from "@/lib/validators/media";
 import type { PostItem } from "@/types/app";
 
+const MAX_IMAGES = 3;
+
+interface SelectedMedia {
+  file: File;
+  previewUrl: string;
+  mediaType: "image" | "video";
+}
+
 interface PostComposerProps {
   userId: string;
   onPostCreated: (post: PostItem) => void;
@@ -15,42 +23,91 @@ interface PostComposerProps {
 
 export function PostComposer({ userId, onPostCreated }: PostComposerProps) {
   const [content, setContent] = useState("");
-  const [file, setFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [mediaType, setMediaType] = useState<"image" | "video" | null>(null);
+  const [items, setItems] = useState<SelectedMedia[]>([]);
   const [posting, setPosting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleFilePick = (e: ChangeEvent<HTMLInputElement>) => {
+  const handleImagePick = (e: ChangeEvent<HTMLInputElement>) => {
+    setError(null);
+    const picked = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (picked.length === 0) return;
+
+    if (items.some((i) => i.mediaType === "video")) {
+      setError("You can attach either up to 3 photos or 1 video per post.");
+      return;
+    }
+
+    if (items.length + picked.length > MAX_IMAGES) {
+      setError("You can upload a maximum of 3 photos per post.");
+      return;
+    }
+
+    const nextItems: SelectedMedia[] = [];
+    for (const file of picked) {
+      const check = validatePostMediaFile(file);
+      if (!check.ok) {
+        setError(check.error);
+        return;
+      }
+      if (check.mediaType !== "image") {
+        setError("Please select image files (JPG, PNG, WebP, or GIF).");
+        return;
+      }
+      nextItems.push({
+        file,
+        previewUrl: URL.createObjectURL(file),
+        mediaType: "image",
+      });
+    }
+
+    setItems((prev) => [...prev, ...nextItems]);
+  };
+
+  const handleVideoPick = (e: ChangeEvent<HTMLInputElement>) => {
     setError(null);
     const picked = e.target.files?.[0];
+    e.target.value = "";
     if (!picked) return;
+
+    if (items.length > 0) {
+      setError("Remove existing photos first — a post can have up to 3 photos or 1 video.");
+      return;
+    }
 
     const check = validatePostMediaFile(picked);
     if (!check.ok) {
       setError(check.error);
       return;
     }
+    if (check.mediaType !== "video") {
+      setError("Please select a valid video file (MP4, WebM, or MOV).");
+      return;
+    }
 
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setFile(picked);
-    setMediaType(check.mediaType);
-    setPreviewUrl(URL.createObjectURL(picked));
+    setItems([
+      {
+        file: picked,
+        previewUrl: URL.createObjectURL(picked),
+        mediaType: "video",
+      },
+    ]);
   };
 
-  const clearMedia = () => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setFile(null);
-    setPreviewUrl(null);
-    setMediaType(null);
+  const removeItem = (idx: number) => {
+    setItems((prev) => {
+      const target = prev[idx];
+      if (target) URL.revokeObjectURL(target.previewUrl);
+      return prev.filter((_, i) => i !== idx);
+    });
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    if (!content.trim() && !file) {
-      setError("Write something or attach an image or video before posting.");
+    if (!content.trim() && items.length === 0) {
+      setError("Write something or attach photos or a video before posting.");
       return;
     }
 
@@ -62,28 +119,32 @@ export function PostComposer({ userId, onPostCreated }: PostComposerProps) {
 
     setPosting(true);
     try {
-      let uploadedUrl: string | null = null;
-      if (file) {
-        const ext = file.name.split(".").pop() || "bin";
-        const path = `${userId}/${Date.now()}.${ext}`;
+      const uploadedUrls: string[] = [];
+      for (let i = 0; i < items.length; i++) {
+        const entry = items[i];
+        const ext = entry.file.name.split(".").pop() || "bin";
+        const path = `${userId}/${Date.now()}-${i}.${ext}`;
         const { error: upErr } = await supabase.storage
           .from("post-media")
-          .upload(path, file);
+          .upload(path, entry.file);
         if (upErr) {
           setError(toFriendlyError(upErr, "Could not upload your media."));
           return;
         }
-        uploadedUrl = supabase.storage.from("post-media").getPublicUrl(path)
-          .data.publicUrl;
+        uploadedUrls.push(
+          supabase.storage.from("post-media").getPublicUrl(path).data.publicUrl
+        );
       }
 
+      const firstType = items[0]?.mediaType ?? null;
       const { data, error: insErr } = await supabase
         .from("posts")
         .insert({
           author_id: userId,
           content: content.trim(),
-          media_url: uploadedUrl,
-          media_type: mediaType,
+          media_url: uploadedUrls[0] ?? null,
+          media_urls: firstType === "image" ? uploadedUrls : [],
+          media_type: firstType,
         })
         .select(
           "*, author:profiles!posts_author_id_fkey(id, username, full_name, headline, avatar_url)"
@@ -95,8 +156,9 @@ export function PostComposer({ userId, onPostCreated }: PostComposerProps) {
         return;
       }
 
+      items.forEach((it) => URL.revokeObjectURL(it.previewUrl));
       setContent("");
-      clearMedia();
+      setItems([]);
       onPostCreated({ ...(data as PostItem), liked_by_me: false });
     } catch (err) {
       setError(toFriendlyError(err));
@@ -104,6 +166,8 @@ export function PostComposer({ userId, onPostCreated }: PostComposerProps) {
       setPosting(false);
     }
   };
+
+  const photoCount = items.filter((i) => i.mediaType === "image").length;
 
   return (
     <form className="pp-card" onSubmit={handleSubmit} style={{ display: "grid", gap: "0.75rem" }}>
@@ -117,31 +181,17 @@ export function PostComposer({ userId, onPostCreated }: PostComposerProps) {
         onChange={(e) => setContent(e.target.value)}
       />
 
-      {previewUrl && (
+      {items.length > 0 && items[0].mediaType === "video" && (
         <div className="pp-media-preview">
-          {mediaType === "video" ? (
-            <video src={previewUrl} controls />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={previewUrl} alt="Upload preview" />
-          )}
+          <video src={items[0].previewUrl} controls />
           <button
             type="button"
-            onClick={clearMedia}
-            aria-label="Remove attachment"
+            onClick={() => removeItem(0)}
+            aria-label="Remove video"
             style={{
-              position: "absolute",
-              top: 8,
-              right: 8,
-              width: 30,
-              height: 30,
-              borderRadius: "50%",
-              background: "rgba(0,0,0,0.75)",
-              border: "none",
-              color: "#fff",
-              display: "grid",
-              placeItems: "center",
-              cursor: "pointer",
+              position: "absolute", top: 8, right: 8, width: 30, height: 30,
+              borderRadius: "50%", background: "rgba(0,0,0,0.75)", border: "none",
+              color: "#fff", display: "grid", placeItems: "center", cursor: "pointer",
             }}
           >
             <X className="icon" />
@@ -149,17 +199,40 @@ export function PostComposer({ userId, onPostCreated }: PostComposerProps) {
         </div>
       )}
 
+      {photoCount > 0 && (
+        <div className={`pp-img-grid cols-${photoCount}`}>
+          {items.map((entry, idx) => (
+            <div key={entry.previewUrl} className="pp-img-tile" style={{ cursor: "default" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={entry.previewUrl} alt={`Selected photo ${idx + 1}`} />
+              <button
+                type="button"
+                onClick={() => removeItem(idx)}
+                aria-label={`Remove photo ${idx + 1}`}
+                style={{
+                  position: "absolute", top: 6, right: 6, width: 26, height: 26,
+                  borderRadius: "50%", background: "rgba(0,0,0,0.78)", border: "none",
+                  color: "#fff", display: "grid", placeItems: "center", cursor: "pointer",
+                }}
+              >
+                <X style={{ width: 14, height: 14 }} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="pp-between">
         <div className="pp-row-gap">
           <label className="pp-act-btn" style={{ padding: "0.4rem 0.7rem" }}>
             <ImageIcon className="icon" style={{ color: "var(--lime)" }} />
-            <span>Photo</span>
-            <input type="file" accept="image/*" hidden onChange={handleFilePick} />
+            <span>Photos ({photoCount}/{MAX_IMAGES})</span>
+            <input type="file" accept="image/*" multiple hidden onChange={handleImagePick} />
           </label>
           <label className="pp-act-btn" style={{ padding: "0.4rem 0.7rem" }}>
             <Video className="icon" style={{ color: "var(--lime)" }} />
             <span>Video</span>
-            <input type="file" accept="video/*" hidden onChange={handleFilePick} />
+            <input type="file" accept="video/*" hidden onChange={handleVideoPick} />
           </label>
         </div>
 

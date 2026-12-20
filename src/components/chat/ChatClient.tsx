@@ -76,12 +76,23 @@ export function ChatClient({
           setMessages((prev) =>
             prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]
           );
+          if (msg.sender_id !== userId) {
+            supabase
+              .from("messages")
+              .update({ read_at: new Date().toISOString() })
+              .eq("id", msg.id)
+              .then(() => {});
+          }
         }
       )
       .subscribe();
 
+    const onFocus = () => load();
+    window.addEventListener("focus", onFocus);
+
     return () => {
       cancelled = true;
+      window.removeEventListener("focus", onFocus);
       supabase.removeChannel(channel);
     };
   }, [activeId, userId]);
@@ -94,19 +105,51 @@ export function ChatClient({
     e.preventDefault();
     const text = draft.trim();
     if (!text || !activeId) return;
+    setError(null);
     setDraft("");
 
     const supabase = createSupabaseBrowserClient();
     if (!supabase) return;
 
-    const { error: insErr } = await supabase.from("messages").insert({
+    const tempId = `temp-${Date.now()}`;
+    const optimistic: ChatMessage = {
+      id: tempId,
       conversation_id: activeId,
       sender_id: userId,
       body: text,
-    });
+      created_at: new Date().toISOString(),
+    };
+    setMessages((prev) => [...prev, optimistic]);
+
+    const { data: inserted, error: insErr } = await supabase
+      .from("messages")
+      .insert({
+        conversation_id: activeId,
+        sender_id: userId,
+        body: text,
+      })
+      .select("*")
+      .single();
+
     if (insErr) {
-      setError(toFriendlyError(insErr));
+      setMessages((prev) => prev.filter((m) => m.id !== tempId));
+      setDraft(text);
+      setError(toFriendlyError(insErr, "Could not send message. Please try again."));
+      return;
     }
+
+    const saved = inserted as ChatMessage;
+    setMessages((prev) => {
+      const withoutTemp = prev.filter((m) => m.id !== tempId);
+      return withoutTemp.some((m) => m.id === saved.id)
+        ? withoutTemp
+        : [...withoutTemp, saved];
+    });
+
+    await supabase
+      .from("conversations")
+      .update({ last_message_at: new Date().toISOString() })
+      .eq("id", activeId);
   };
 
   if (conversations.length === 0) {

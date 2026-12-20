@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, MessageSquare, UserPlus, Users, X } from "lucide-react";
+import { Bell, Check, MessageSquare, UserPlus, Users, X } from "lucide-react";
 import { ErrorBanner } from "@/components/ui/ErrorBanner";
 import { toFriendlyError } from "@/lib/errors/errorMap";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -56,6 +56,7 @@ export function ConnectClient({
       return;
     }
     setConnections((prev) => [...prev, data as ConnectionRecord]);
+    router.refresh();
   };
 
   const respond = async (id: string, status: "accepted" | "declined") => {
@@ -73,6 +74,7 @@ export function ConnectClient({
     setConnections((prev) =>
       prev.map((c) => (c.id === id ? { ...c, status } : c))
     );
+    router.refresh();
   };
 
   const startChat = async (otherId: string) => {
@@ -103,6 +105,16 @@ export function ConnectClient({
     router.push(`/chat?c=${convoId}`);
   };
 
+  const incomingRequests = connections
+    .filter((c) => c.status === "pending" && c.addressee_id === userId)
+    .map((c) => ({
+      rel: c,
+      member: members.find((m) => m.id === c.requester_id),
+    }))
+    .filter((item): item is { rel: ConnectionRecord; member: Profile } =>
+      Boolean(item.member)
+    );
+
   const filtered = members.filter((m) => {
     if (!query.trim()) return true;
     const q = query.toLowerCase();
@@ -115,6 +127,60 @@ export function ConnectClient({
 
   return (
     <div style={{ display: "grid", gap: "1rem" }}>
+      {incomingRequests.length > 0 && (
+        <div className="pp-card" style={{ display: "grid", gap: "0.75rem", borderColor: "rgba(151, 196, 89, 0.4)" }}>
+          <div className="pp-between">
+            <h2 style={{ fontSize: "1.05rem", display: "flex", alignItems: "center", gap: "0.45rem" }}>
+              <Bell className="icon" style={{ color: "var(--lime)" }} />
+              Connection Requests
+            </h2>
+            <span className="pp-pill">{incomingRequests.length} new</span>
+          </div>
+
+          <div style={{ display: "grid", gap: "0.6rem" }}>
+            {incomingRequests.map(({ rel, member }) => (
+              <div
+                key={rel.id}
+                className="pp-between"
+                style={{
+                  padding: "0.65rem 0.8rem",
+                  background: "var(--bg-alt)",
+                  borderRadius: "var(--radius-sm)",
+                  flexWrap: "wrap",
+                }}
+              >
+                <Link href={`/profile/${member.username || member.id}`} className="pp-row-gap">
+                  <div className="pp-avatar" style={{ width: 38, height: 38 }}>
+                    {(member.full_name || "P").slice(0, 1).toUpperCase()}
+                  </div>
+                  <div>
+                    <p style={{ fontWeight: 700, fontSize: "0.92rem" }}>{member.full_name}</p>
+                    <p className="pp-dim">{member.headline || member.marketing_role}</p>
+                  </div>
+                </Link>
+
+                <div className="pp-row-gap" style={{ gap: "0.45rem" }}>
+                  <button
+                    className="btn btn-primary"
+                    style={{ padding: "0.4rem 0.8rem", fontSize: "0.8rem" }}
+                    onClick={() => respond(rel.id, "accepted")}
+                  >
+                    <Check className="icon" /> Accept
+                  </button>
+                  <button
+                    className="btn btn-outline"
+                    style={{ padding: "0.4rem 0.7rem", fontSize: "0.8rem" }}
+                    onClick={() => respond(rel.id, "declined")}
+                  >
+                    <X className="icon" /> Decline
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="pp-card" style={{ display: "grid", gap: "0.75rem" }}>
         <div className="pp-between">
           <h1 style={{ fontSize: "1.3rem", display: "flex", alignItems: "center", gap: "0.45rem" }}>
@@ -173,7 +239,7 @@ export function ConnectClient({
                 </Link>
 
                 <div className="pp-row-gap">
-                  {!rel && (
+                  {(!rel || rel.status === "declined") && (
                     <button
                       className="btn btn-primary"
                       style={{ width: "100%", padding: "0.45rem 0.75rem", fontSize: "0.82rem" }}

@@ -109,3 +109,41 @@
   .pp-chat-grid { grid-template-columns: 1fr; height: auto; }
   .pp-admin-grid { grid-template-columns: 1fr; }
 }
+
+/* Multi-Image Grid & Lightbox */
+.pp-img-grid { display: grid; gap: 0.4rem; border-radius: var(--radius-sm); overflow: hidden; }
+.pp-img-grid.cols-1 { grid-template-columns: 1fr; }
+.pp-img-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.pp-img-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.pp-img-tile {
+  position: relative; background: #000; border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden; cursor: zoom-in; padding: 0;
+}
+.pp-img-tile img { width: 100%; height: 100%; max-height: 360px; object-fit: cover; display: block; }
+.pp-img-grid.cols-2 .pp-img-tile img,
+.pp-img-grid.cols-3 .pp-img-tile img { height: 210px; }
+
+.pp-lightbox {
+  position: fixed; inset: 0; z-index: 150; background: rgba(0, 0, 0, 0.88);
+  display: grid; place-items: center; padding: 1.5rem;
+}
+.pp-lightbox img {
+  max-width: min(92vw, 1080px); max-height: 86vh; object-fit: contain;
+  border-radius: var(--radius-sm); box-shadow: var(--shadow);
+}
+.pp-lightbox-btn {
+  position: fixed; width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(34, 34, 32, 0.9); border: 1px solid var(--border-strong);
+  color: var(--text); display: grid; place-items: center; cursor: pointer;
+}
+.pp-lightbox-btn:hover { border-color: var(--lime); color: var(--lime); }
+
+.pp-share-box {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.75rem;
+  background: var(--bg-alt); border: 1px solid rgba(151, 196, 89, 0.35);
+  border-radius: var(--radius-sm); font-size: 0.82rem;
+}
+.pp-share-box input {
+  flex: 1; min-width: 0; background: transparent; border: none;
+  color: var(--lime); font-size: 0.82rem; outline: none;
+}

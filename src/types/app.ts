@@ -31,6 +31,7 @@ export interface PostItem {
   author_id: string;
   content: string;
   media_url: string | null;
+  media_urls?: string[];
   media_type: "image" | "video" | null;
   repost_of_id: string | null;
   likes_count: number;

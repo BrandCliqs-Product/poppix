@@ -31,6 +31,8 @@
 .pp-field label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
 .pp-input, .pp-textarea, .pp-select {
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   background: var(--bg-alt);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -38,6 +40,10 @@
   color: var(--text);
   font-size: 0.95rem;
   transition: border-color 0.2s, box-shadow 0.2s;
+}
+.pp-textarea {
+  resize: vertical;
+  min-height: 84px;
 }
 .pp-input:focus, .pp-textarea:focus, .pp-select:focus {
   outline: none;
@@ -114,6 +120,9 @@
 .pp-grid {
   max-width: var(--container); margin: 1.5rem auto 0; padding: 0 var(--gutter);
   display: grid; grid-template-columns: 260px minmax(0, 1fr) 300px; gap: 1.25rem; align-items: start;
+}
+.pp-grid.pp-grid-no-right {
+  grid-template-columns: 260px minmax(0, 1fr);
 }
 .pp-rail { position: sticky; top: 82px; display: grid; gap: 1rem; }
 .pp-main { display: grid; gap: 1rem; min-width: 0; }

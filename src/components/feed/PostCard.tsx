@@ -2,12 +2,23 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Flag, Heart, MessageCircle, Repeat2, ShieldBan, Trash2 } from "lucide-react";
+import {
+  Check,
+  Copy,
+  ExternalLink,
+  Flag,
+  Heart,
+  MessageCircle,
+  Repeat2,
+  ShieldBan,
+  Trash2,
+} from "lucide-react";
 import { ErrorBanner } from "@/components/ui/ErrorBanner";
 import { toFriendlyError } from "@/lib/errors/errorMap";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import type { CommentItem, PostItem } from "@/types/app";
 import { PostComments } from "./PostComments";
+import { PostMediaGallery } from "./PostMediaGallery";
 
 interface PostCardProps {
   post: PostItem;
@@ -28,6 +39,8 @@ export function PostCard({
   const [sharesCount, setSharesCount] = useState(post.shares_count);
   const [showComments, setShowComments] = useState(false);
   const [comments, setComments] = useState<CommentItem[]>([]);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -83,21 +96,32 @@ export function PostCard({
   };
 
   const handleShare = async () => {
+    const url = `${window.location.origin}/post/${post.id}`;
+    setShareUrl(url);
     const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
-    setSharesCount((c) => c + 1);
-    const { error: shErr } = await supabase
-      .from("post_shares")
-      .insert({ post_id: post.id, user_id: currentUserId });
-    if (shErr) {
-      setSharesCount((c) => Math.max(0, c - 1));
-      setError(toFriendlyError(shErr));
-      return;
+    if (supabase) {
+      setSharesCount((c) => c + 1);
+      const { error: shErr } = await supabase
+        .from("post_shares")
+        .insert({ post_id: post.id, user_id: currentUserId });
+      if (shErr) {
+        setSharesCount((c) => Math.max(0, c - 1));
+      }
     }
-    await navigator.clipboard?.writeText(
-      `${window.location.origin}/feed#post-${post.id}`
-    );
-    setStatusMsg("Post shared & link copied!");
+    try {
+      await navigator.clipboard?.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard may be blocked; shareUrl input is visible to copy manually
+    }
+  };
+
+  const copyShareUrl = async () => {
+    if (!shareUrl) return;
+    await navigator.clipboard?.writeText(shareUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   const handleDelete = async () => {
@@ -192,16 +216,11 @@ export function PostCard({
         </p>
       )}
 
-      {post.media_url && (
-        <div className="pp-media-preview">
-          {post.media_type === "video" ? (
-            <video src={post.media_url} controls />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={post.media_url} alt="Post attachment" />
-          )}
-        </div>
-      )}
+      <PostMediaGallery
+        mediaUrl={post.media_url}
+        mediaUrls={post.media_urls}
+        mediaType={post.media_type}
+      />
 
       <div className="pp-between pp-dim">
         <span>{likesCount} Pops</span>
@@ -219,6 +238,34 @@ export function PostCard({
           <Repeat2 className="icon" /> Share
         </button>
       </div>
+
+      {shareUrl && (
+        <div className="pp-share-box">
+          <input
+            readOnly
+            value={shareUrl}
+            aria-label="Shareable post link"
+            onClick={(e) => e.currentTarget.select()}
+          />
+          <button
+            type="button"
+            className="btn btn-primary"
+            style={{ padding: "0.32rem 0.65rem", fontSize: "0.78rem" }}
+            onClick={copyShareUrl}
+          >
+            {copied ? <Check className="icon" /> : <Copy className="icon" />}
+            {copied ? "Copied" : "Copy"}
+          </button>
+          <Link
+            href={`/post/${post.id}`}
+            className="btn btn-outline"
+            style={{ padding: "0.32rem 0.6rem", fontSize: "0.78rem" }}
+            title="Open public post link"
+          >
+            <ExternalLink className="icon" />
+          </Link>
+        </div>
+      )}
 
       {showComments && (
         <PostComments

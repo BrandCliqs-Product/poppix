@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types/app";
@@ -8,15 +9,29 @@ export async function getSessionContext(): Promise<{
   userId: string | null;
   profile: Profile | null;
   unreadMessages: number;
+  pendingRequests: number;
 }> {
+  await connection();
   const { isConfigured } = getSupabasePublicEnv();
   if (!isConfigured) {
-    return { configured: false, userId: null, profile: null, unreadMessages: 0 };
+    return {
+      configured: false,
+      userId: null,
+      profile: null,
+      unreadMessages: 0,
+      pendingRequests: 0,
+    };
   }
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
-    return { configured: false, userId: null, profile: null, unreadMessages: 0 };
+    return {
+      configured: false,
+      userId: null,
+      profile: null,
+      unreadMessages: 0,
+      pendingRequests: 0,
+    };
   }
 
   const {
@@ -38,16 +53,24 @@ export async function getSessionContext(): Promise<{
     redirect("/login?error=Your+account+has+been+suspended.");
   }
 
-  const { count } = await supabase
-    .from("messages")
-    .select("id", { count: "exact", head: true })
-    .neq("sender_id", user.id)
-    .is("read_at", null);
+  const [{ count: unreadCount }, { count: pendingCount }] = await Promise.all([
+    supabase
+      .from("messages")
+      .select("id", { count: "exact", head: true })
+      .neq("sender_id", user.id)
+      .is("read_at", null),
+    supabase
+      .from("connections")
+      .select("id", { count: "exact", head: true })
+      .eq("addressee_id", user.id)
+      .eq("status", "pending"),
+  ]);
 
   return {
     configured: true,
     userId: user.id,
     profile: (profile as Profile) || null,
-    unreadMessages: count || 0,
+    unreadMessages: unreadCount || 0,
+    pendingRequests: pendingCount || 0,
   };
 }
