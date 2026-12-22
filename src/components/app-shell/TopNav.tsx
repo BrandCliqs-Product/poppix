@@ -4,8 +4,8 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  FileText,
   Home,
+  Lightbulb,
   MessageSquare,
   Search,
   Settings,
@@ -15,6 +15,7 @@ import {
   Video,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import type { Profile } from "@/types/app";
 
 interface TopNavProps {
@@ -54,7 +55,7 @@ export function TopNav({
       badge: unreadMessages > 0 ? unreadMessages : undefined,
     },
     { href: "/content-lab", label: "Content Lab", icon: Video },
-    { href: "/my-posts", label: "My Posts", icon: FileText },
+    { href: "/insights", label: "Insights", icon: Lightbulb },
   ];
 
   return (
@@ -125,6 +126,7 @@ export function TopNav({
                 <span>Admin</span>
               </Link>
             )}
+            <ThemeToggle />
           </nav>
         </div>
       </header>

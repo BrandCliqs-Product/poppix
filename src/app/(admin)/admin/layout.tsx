@@ -4,10 +4,12 @@ import { redirect } from "next/navigation";
 import {
   ArrowLeft,
   BarChart3,
+  FileText,
   FileVideo,
   Flag,
   LifeBuoy,
   ShieldCheck,
+  Tags,
   Users,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -27,18 +29,20 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const links = [
     { href: "/admin", label: "Overview", icon: BarChart3 },
     { href: "/admin/users", label: "Users", icon: Users },
+    { href: "/admin/categories", label: "Categories", icon: Tags },
+    { href: "/admin/content-lab", label: "Content Lab", icon: FileVideo },
+    { href: "/admin/cms", label: "Insights CMS", icon: FileText },
     { href: "/admin/moderation", label: "Moderation", icon: Flag },
-    { href: "/admin/cms", label: "Content & Insights", icon: FileVideo },
     { href: "/admin/support", label: "POP Care & Inbox", icon: LifeBuoy },
   ];
 
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg)", paddingBottom: "3rem" }}>
       <header
+        className="pp-admin-header"
         style={{
           height: 64,
           borderBottom: "1px solid var(--border)",
-          background: "rgba(18,18,17,0.92)",
         }}
       >
         <div className="container pp-between" style={{ height: "100%" }}>

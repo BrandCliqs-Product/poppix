@@ -7,6 +7,7 @@ import { useScrollProgress } from "@/hooks/useScrollProgress";
 import { BrandLogo } from "../ui/BrandLogo";
 import { Icon } from "../ui/Icon";
 import { PlaceholderLink } from "../ui/PlaceholderLink";
+import { ThemeToggle } from "../ui/ThemeToggle";
 
 const SECTION_IDS = NAV_ITEMS.map((item) => item.id);
 
@@ -88,6 +89,7 @@ export function Header() {
             >
               Sign Up
             </PlaceholderLink>
+            <ThemeToggle />
           </div>
         </nav>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -14,10 +14,29 @@ export default function OnboardingPage() {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
+  const [categories, setCategories] = useState<string[]>(ROLES.map((r) => r.name));
   const [marketingRole, setMarketingRole] = useState(ROLES[0].name);
   const [headline, setHeadline] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const loadCategories = async () => {
+      const supabase = createSupabaseBrowserClient();
+      if (!supabase) return;
+      const { data } = await supabase
+        .from("designation_categories")
+        .select("name")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true });
+      if (data && data.length > 0) {
+        const names = data.map((d: { name: string }) => d.name);
+        setCategories(names);
+        setMarketingRole((curr) => (names.includes(curr) ? curr : names[0]));
+      }
+    };
+    loadCategories();
+  }, []);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -122,9 +141,9 @@ export default function OnboardingPage() {
               value={marketingRole}
               onChange={(e) => setMarketingRole(e.target.value)}
             >
-              {ROLES.map((r) => (
-                <option key={r.id} value={r.name}>
-                  {r.name}
+              {categories.map((name) => (
+                <option key={name} value={name}>
+                  {name}
                 </option>
               ))}
             </select>

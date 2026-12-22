@@ -1,18 +1,33 @@
 import { Video } from "lucide-react";
+import { ContentLabClient } from "@/components/lab/ContentLabClient";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getSessionContext } from "@/services/session";
 import type { ContentLabItem } from "@/types/app";
 
 export default async function ContentLabPage() {
+  const { userId } = await getSessionContext();
   const supabase = await createSupabaseServerClient();
-  const { data } = supabase
-    ? await supabase
-        .from("content_lab_items")
-        .select("*")
-        .eq("is_published", true)
-        .order("created_at", { ascending: false })
-    : { data: [] };
 
-  const items = (data as ContentLabItem[]) || [];
+  const [itemsRes, likesRes] = supabase
+    ? await Promise.all([
+        supabase
+          .from("content_lab_items")
+          .select("*")
+          .eq("is_published", true)
+          .order("created_at", { ascending: false }),
+        userId
+          ? supabase
+              .from("content_lab_likes")
+              .select("item_id")
+              .eq("user_id", userId)
+          : Promise.resolve({ data: [] }),
+      ])
+    : [{ data: [] }, { data: [] }];
+
+  const likedSet = new Set((likesRes.data || []).map((l) => l.item_id));
+  const items: ContentLabItem[] = ((itemsRes.data as ContentLabItem[]) || []).map(
+    (i) => ({ ...i, liked_by_me: likedSet.has(i.id) })
+  );
 
   return (
     <div style={{ display: "grid", gap: "1rem" }}>
@@ -22,43 +37,10 @@ export default async function ContentLabPage() {
           Content Lab
         </h1>
         <p className="pp-muted">
-          AI marketing videos &amp; creative inspiration curated by the Poppix
-          team.
+          AI marketing videos &amp; creative showcases curated by Poppix AI.
         </p>
       </div>
-
-      {items.length === 0 ? (
-        <div className="pp-card pp-empty">
-          <Video className="icon pp-empty-icon" />
-          <h3>Content Lab is warming up</h3>
-          <p className="pp-muted">
-            Curated AI marketing videos and creative assets added by Super
-            Admins will appear here.
-          </p>
-        </div>
-      ) : (
-        <div style={{ display: "grid", gap: "1rem" }}>
-          {items.map((item) => (
-            <article key={item.id} className="pp-card" style={{ display: "grid", gap: "0.75rem" }}>
-              <div className="pp-between">
-                <h2 style={{ fontSize: "1.05rem" }}>{item.title}</h2>
-                <span className="pp-pill">{item.category}</span>
-              </div>
-              {item.description && (
-                <p className="pp-muted">{item.description}</p>
-              )}
-              <div className="pp-media-preview">
-                {item.media_type === "video" ? (
-                  <video src={item.media_url} controls poster={item.thumbnail_url || undefined} />
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.media_url} alt={item.title} />
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
+      <ContentLabClient items={items} userId={userId} />
     </div>
   );
 }

@@ -12,6 +12,7 @@ import "../styles/previews-extra.css";
 import "../styles/responsive.css";
 import "../styles/app-shell.css";
 import "../styles/app-features.css";
+import "../styles/theme.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -37,7 +38,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={plusJakartaSans.variable}>
+    <html lang="en" className={plusJakartaSans.variable} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("poppix-theme")==="dark"){document.documentElement.setAttribute("data-theme","dark")}}catch(e){}`,
+          }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   );

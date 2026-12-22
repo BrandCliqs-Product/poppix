@@ -61,6 +61,10 @@ export interface ContentLabItem {
   media_url: string;
   thumbnail_url: string | null;
   is_published: boolean;
+  likes_count?: number;
+  comments_count?: number;
+  shares_count?: number;
+  liked_by_me?: boolean;
   created_at: string;
 }
 

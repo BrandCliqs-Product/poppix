@@ -87,7 +87,7 @@ export function LeftProfileRail({ profile }: { profile: Profile | null }) {
         style={{ fontSize: "0.88rem", fontWeight: 600 }}
       >
         <Settings className="icon" style={{ color: "var(--lime)" }} />
-        Settings &amp; Blocked Members
+        Settings
       </Link>
     </aside>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Save } from "lucide-react";
 import { ErrorBanner } from "@/components/ui/ErrorBanner";
@@ -17,9 +17,26 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
   const [username, setUsername] = useState(profile.username || "");
   const [headline, setHeadline] = useState(profile.headline || "");
   const [bio, setBio] = useState(profile.bio || "");
+  const [categories, setCategories] = useState<string[]>(ROLES.map((r) => r.name));
   const [marketingRole, setMarketingRole] = useState(
     profile.marketing_role || ROLES[0].name
   );
+
+  useEffect(() => {
+    const loadCategories = async () => {
+      const supabase = createSupabaseBrowserClient();
+      if (!supabase) return;
+      const { data } = await supabase
+        .from("designation_categories")
+        .select("name")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true });
+      if (data && data.length > 0) {
+        setCategories(data.map((d: { name: string }) => d.name));
+      }
+    };
+    loadCategories();
+  }, []);
   const [interests, setInterests] = useState(
     (profile.marketing_interests || []).join(", ")
   );
@@ -160,8 +177,8 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
             <div className="pp-field">
               <label htmlFor="pf-role">Marketing Role</label>
               <select id="pf-role" className="pp-select" value={marketingRole} onChange={(e) => setMarketingRole(e.target.value)}>
-                {ROLES.map((r) => (
-                  <option key={r.id} value={r.name}>{r.name}</option>
+                {categories.map((name) => (
+                  <option key={name} value={name}>{name}</option>
                 ))}
               </select>
             </div>
