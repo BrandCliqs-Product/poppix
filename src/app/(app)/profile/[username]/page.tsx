@@ -1,9 +1,20 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { ConnectionRecord } from "@/components/connect/ConnectClient";
-import { CareerSectionManager } from "@/components/profile/CareerSectionManager";
 import { ProfileConnectActions } from "@/components/profile/ProfileConnectActions";
 import { ProfilePostsList } from "@/components/profile/ProfilePostsList";
+import {
+  ProofOfWorkSection,
+  type ProofOfWorkItem,
+} from "@/components/profile/ProofOfWorkSection";
+import {
+  SkillBadgesSection,
+  type SkillBadgeItem,
+} from "@/components/profile/SkillBadgesSection";
+import {
+  ToolStackSection,
+  type ToolStackItem,
+} from "@/components/profile/ToolStackSection";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getSessionContext } from "@/services/session";
 import type { PostItem } from "@/types/app";
@@ -37,13 +48,29 @@ async function PublicProfileContent({
 
   if (!profile) notFound();
 
-  const [exp, edu, cert, skills, honors, postsRes, likesRes, connRes] =
+  const [powRes, skillsRes, endorseRes, toolsRes, postsRes, likesRes, connRes] =
     await Promise.all([
-      supabase.from("profile_experiences").select("*").eq("profile_id", profile.id),
-      supabase.from("profile_education").select("*").eq("profile_id", profile.id),
-      supabase.from("profile_certifications").select("*").eq("profile_id", profile.id),
-      supabase.from("profile_skills").select("*").eq("profile_id", profile.id),
-      supabase.from("profile_honors").select("*").eq("profile_id", profile.id),
+      supabase
+        .from("profile_proof_of_work")
+        .select("*")
+        .eq("profile_id", profile.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("profile_skill_badges")
+        .select("*")
+        .eq("profile_id", profile.id)
+        .order("endorsements_count", { ascending: false }),
+      userId
+        ? supabase
+            .from("profile_skill_endorsements")
+            .select("skill_id")
+            .eq("endorser_id", userId)
+        : Promise.resolve({ data: [] }),
+      supabase
+        .from("profile_tool_stack")
+        .select("*")
+        .eq("profile_id", profile.id)
+        .order("created_at", { ascending: true }),
       supabase
         .from("posts")
         .select(
@@ -68,6 +95,12 @@ async function PublicProfileContent({
     ]);
 
   const likedSet = new Set((likesRes.data || []).map((l) => l.post_id));
+  const endorsedSet = new Set((endorseRes.data || []).map((e) => e.skill_id));
+
+  const skillBadges: SkillBadgeItem[] = (
+    (skillsRes.data as SkillBadgeItem[]) || []
+  ).map((s) => ({ ...s, endorsed_by_me: endorsedSet.has(s.id) }));
+
   const posts: PostItem[] = ((postsRes.data as PostItem[]) || []).map((p) => ({
     ...p,
     liked_by_me: likedSet.has(p.id),
@@ -121,6 +154,25 @@ async function PublicProfileContent({
         </div>
       </div>
 
+      <ProofOfWorkSection
+        profileId={profile.id}
+        initialItems={(powRes.data as ProofOfWorkItem[]) || []}
+        editable={false}
+      />
+
+      <SkillBadgesSection
+        profileId={profile.id}
+        currentUserId={userId}
+        initialItems={skillBadges}
+        editable={false}
+      />
+
+      <ToolStackSection
+        profileId={profile.id}
+        initialItems={(toolsRes.data as ToolStackItem[]) || []}
+        editable={false}
+      />
+
       {userId && (
         <ProfilePostsList
           initialPosts={posts}
@@ -128,47 +180,6 @@ async function PublicProfileContent({
           authorName={profile.full_name || "this marketer"}
         />
       )}
-
-      <CareerSectionManager
-        profileId={profile.id}
-        table="profile_experiences"
-        heading="Experience"
-        primaryLabel="Role"
-        initialItems={exp.data || []}
-        editable={false}
-      />
-      <CareerSectionManager
-        profileId={profile.id}
-        table="profile_education"
-        heading="Education"
-        primaryLabel="School"
-        initialItems={edu.data || []}
-        editable={false}
-      />
-      <CareerSectionManager
-        profileId={profile.id}
-        table="profile_certifications"
-        heading="Marketing Specialized Courses & Certificates"
-        primaryLabel="Certificate"
-        initialItems={cert.data || []}
-        editable={false}
-      />
-      <CareerSectionManager
-        profileId={profile.id}
-        table="profile_skills"
-        heading="Skills"
-        primaryLabel="Skill"
-        initialItems={skills.data || []}
-        editable={false}
-      />
-      <CareerSectionManager
-        profileId={profile.id}
-        table="profile_honors"
-        heading="Honors & Awards"
-        primaryLabel="Award"
-        initialItems={honors.data || []}
-        editable={false}
-      />
     </div>
   );
 }

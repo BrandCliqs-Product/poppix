@@ -1,5 +1,16 @@
-import { CareerSectionManager } from "@/components/profile/CareerSectionManager";
 import { ProfileEditor } from "@/components/profile/ProfileEditor";
+import {
+  ProofOfWorkSection,
+  type ProofOfWorkItem,
+} from "@/components/profile/ProofOfWorkSection";
+import {
+  SkillBadgesSection,
+  type SkillBadgeItem,
+} from "@/components/profile/SkillBadgesSection";
+import {
+  ToolStackSection,
+  type ToolStackItem,
+} from "@/components/profile/ToolStackSection";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getSessionContext } from "@/services/session";
 
@@ -19,59 +30,41 @@ export default async function MyProfilePage() {
   }
 
   const supabase = await createSupabaseServerClient();
-  const [exp, edu, cert, skills, honors] = await Promise.all([
-    supabase!.from("profile_experiences").select("*").eq("profile_id", profile.id),
-    supabase!.from("profile_education").select("*").eq("profile_id", profile.id),
-    supabase!.from("profile_certifications").select("*").eq("profile_id", profile.id),
-    supabase!.from("profile_skills").select("*").eq("profile_id", profile.id),
-    supabase!.from("profile_honors").select("*").eq("profile_id", profile.id),
+  const [powRes, skillsRes, toolsRes] = await Promise.all([
+    supabase!
+      .from("profile_proof_of_work")
+      .select("*")
+      .eq("profile_id", profile.id)
+      .order("created_at", { ascending: false }),
+    supabase!
+      .from("profile_skill_badges")
+      .select("*")
+      .eq("profile_id", profile.id)
+      .order("endorsements_count", { ascending: false }),
+    supabase!
+      .from("profile_tool_stack")
+      .select("*")
+      .eq("profile_id", profile.id)
+      .order("created_at", { ascending: true }),
   ]);
 
   return (
     <div style={{ display: "grid", gap: "1rem" }}>
       <ProfileEditor profile={profile} />
-      <CareerSectionManager
+      <ProofOfWorkSection
         profileId={profile.id}
-        table="profile_experiences"
-        heading="Experience"
-        primaryLabel="Role / Title"
-        secondaryLabel="Company / Agency"
-        initialItems={exp.data || []}
+        initialItems={(powRes.data as ProofOfWorkItem[]) || []}
         editable
       />
-      <CareerSectionManager
+      <SkillBadgesSection
         profileId={profile.id}
-        table="profile_education"
-        heading="Education"
-        primaryLabel="School / University"
-        secondaryLabel="Degree / Field"
-        initialItems={edu.data || []}
+        currentUserId={profile.id}
+        initialItems={(skillsRes.data as SkillBadgeItem[]) || []}
         editable
       />
-      <CareerSectionManager
+      <ToolStackSection
         profileId={profile.id}
-        table="profile_certifications"
-        heading="Marketing Specialized Courses & Certificates"
-        primaryLabel="Course or Certificate Name"
-        secondaryLabel="Issuing Organization"
-        initialItems={cert.data || []}
-        editable
-      />
-      <CareerSectionManager
-        profileId={profile.id}
-        table="profile_skills"
-        heading="Skills"
-        primaryLabel="Skill (e.g. Meta Ads, SEO, Copywriting)"
-        initialItems={skills.data || []}
-        editable
-      />
-      <CareerSectionManager
-        profileId={profile.id}
-        table="profile_honors"
-        heading="Honors & Awards"
-        primaryLabel="Award Title"
-        secondaryLabel="Issuer"
-        initialItems={honors.data || []}
+        initialItems={(toolsRes.data as ToolStackItem[]) || []}
         editable
       />
     </div>
