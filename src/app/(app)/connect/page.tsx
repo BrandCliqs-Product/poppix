@@ -23,28 +23,20 @@ export default async function ConnectPage({
   }
 
   const supabase = await createSupabaseServerClient();
-  const [{ data: members }, { data: connections }, { data: blocks }] =
-    await Promise.all([
-      supabase!
-        .from("profiles")
-        .select("*")
-        .neq("id", userId)
-        .eq("is_banned", false)
-        .limit(60),
-      supabase!
-        .from("connections")
-        .select("*")
-        .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`),
-      supabase!
-        .from("blocked_users")
-        .select("blocked_id")
-        .eq("blocker_id", userId),
-    ]);
+  const [{ data: members }, { data: connections }] = await Promise.all([
+    supabase!
+      .from("profiles")
+      .select("*")
+      .neq("id", userId)
+      .eq("is_banned", false)
+      .limit(60),
+    supabase!
+      .from("connections")
+      .select("*")
+      .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`),
+  ]);
 
-  const blockedSet = new Set((blocks || []).map((b) => b.blocked_id));
-  const visibleMembers = ((members as Profile[]) || []).filter(
-    (m) => !blockedSet.has(m.id)
-  );
+  const visibleMembers = (members as Profile[]) || [];
 
   return (
     <ConnectClient

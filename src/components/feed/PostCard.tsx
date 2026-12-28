@@ -10,7 +10,6 @@ import {
   Heart,
   MessageCircle,
   Repeat2,
-  ShieldBan,
   Trash2,
 } from "lucide-react";
 import { ErrorBanner } from "@/components/ui/ErrorBanner";
@@ -24,14 +23,12 @@ interface PostCardProps {
   post: PostItem;
   currentUserId: string;
   onRemoved: (postId: string) => void;
-  onAuthorBlocked?: (authorId: string) => void;
 }
 
 export function PostCard({
   post,
   currentUserId,
   onRemoved,
-  onAuthorBlocked,
 }: PostCardProps) {
   const [liked, setLiked] = useState(Boolean(post.liked_by_me));
   const [likesCount, setLikesCount] = useState(post.likes_count);
@@ -151,19 +148,6 @@ export function PostCard({
     setStatusMsg("Thank you. This post has been flagged for review.");
   };
 
-  const handleBlock = async () => {
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
-    const { error: blkErr } = await supabase
-      .from("blocked_users")
-      .insert({ blocker_id: currentUserId, blocked_id: post.author_id });
-    if (blkErr) {
-      setError(toFriendlyError(blkErr));
-      return;
-    }
-    onAuthorBlocked?.(post.author_id);
-  };
-
   return (
     <article id={`post-${post.id}`} className="pp-card" style={{ display: "grid", gap: "0.75rem" }}>
       <ErrorBanner message={error} />
@@ -198,14 +182,9 @@ export function PostCard({
               <Trash2 className="icon" />
             </button>
           ) : (
-            <>
-              <button onClick={handleReport} title="Report post" className="pp-act-btn" style={{ padding: "0.35rem" }}>
-                <Flag className="icon" />
-              </button>
-              <button onClick={handleBlock} title="Block member" className="pp-act-btn" style={{ padding: "0.35rem" }}>
-                <ShieldBan className="icon" />
-              </button>
-            </>
+            <button onClick={handleReport} title="Report post" className="pp-act-btn" style={{ padding: "0.35rem" }}>
+              <Flag className="icon" />
+            </button>
           )}
         </div>
       </div>

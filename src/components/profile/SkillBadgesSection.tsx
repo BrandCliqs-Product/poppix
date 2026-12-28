@@ -206,7 +206,7 @@ export function SkillBadgesSection({
       )}
 
       {items.length === 0 ? (
-        <p className="pp-dim">No skill badges added yet.</p>
+        <p className="pp-dim">Earn badges through short tasks or peer endorsements.</p>
       ) : (
         <div className="pp-row-gap" style={{ gap: "0.55rem" }}>
           {items.map((skill) => (

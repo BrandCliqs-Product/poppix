@@ -72,9 +72,6 @@ export function FeedClient({
             onRemoved={(id) =>
               setPosts((curr) => curr.filter((p) => p.id !== id))
             }
-            onAuthorBlocked={(authorId) =>
-              setPosts((curr) => curr.filter((p) => p.author_id !== authorId))
-            }
           />
         ))
       )}

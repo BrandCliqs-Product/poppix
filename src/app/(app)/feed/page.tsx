@@ -19,7 +19,7 @@ export default async function FeedPage() {
   }
 
   const supabase = await createSupabaseServerClient();
-  const [{ data: postsData }, { data: likesData }, { data: connData }, { data: blockData }] =
+  const [{ data: postsData }, { data: likesData }, { data: connData }] =
     await Promise.all([
       supabase!
         .from("posts")
@@ -35,24 +35,17 @@ export default async function FeedPage() {
         .select("requester_id, addressee_id")
         .eq("status", "accepted")
         .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`),
-      supabase!
-        .from("blocked_users")
-        .select("blocked_id")
-        .eq("blocker_id", userId),
     ]);
 
   const likedSet = new Set((likesData || []).map((l) => l.post_id));
-  const blockedSet = new Set((blockData || []).map((b) => b.blocked_id));
   const connectedIds = (connData || []).map((c) =>
     c.requester_id === userId ? c.addressee_id : c.requester_id
   );
 
-  const posts: PostItem[] = ((postsData as PostItem[]) || [])
-    .filter((p) => !blockedSet.has(p.author_id))
-    .map((p) => ({
-      ...p,
-      liked_by_me: likedSet.has(p.id),
-    }));
+  const posts: PostItem[] = ((postsData as PostItem[]) || []).map((p) => ({
+    ...p,
+    liked_by_me: likedSet.has(p.id),
+  }));
 
   return (
     <FeedClient

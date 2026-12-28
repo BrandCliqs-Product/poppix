@@ -23,7 +23,7 @@ export default async function InsightsPage() {
           Pop Insights
         </h1>
         <p className="pp-muted">
-          Internal app updates and external marketing blogs &amp; case studies.
+          Product updates and marketing insights (blogs &amp; case studies).
         </p>
       </div>
       <InsightsClient items={items} />

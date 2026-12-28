@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useLanding } from "@/context/LandingContext";
 import { FOOTER_COLUMNS, FOOTER_LEGAL_LINKS } from "@/data/about";
 import { LINKS } from "@/data/landing";
+import { LEGAL_SLUG_MAP } from "@/data/legal";
 import { BrandLogo } from "../ui/BrandLogo";
 import { PlaceholderLink } from "../ui/PlaceholderLink";
 
@@ -12,6 +13,7 @@ const PLACEHOLDER_URLS: Record<string, string | null> = {
   Login: LINKS.login,
   "Get the App": LINKS.getApp,
   Careers: LINKS.careers,
+  ...LEGAL_SLUG_MAP,
 };
 
 export function Footer() {
@@ -74,7 +76,9 @@ export function Footer() {
           <ul className="footer-mini">
             {FOOTER_LEGAL_LINKS.map((label) => (
               <li key={label}>
-                <PlaceholderLink name={label}>{label}</PlaceholderLink>
+                <PlaceholderLink href={LEGAL_SLUG_MAP[label]} name={label}>
+                  {label}
+                </PlaceholderLink>
               </li>
             ))}
           </ul>

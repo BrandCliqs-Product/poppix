@@ -117,8 +117,8 @@ export default function AdminCmsPage() {
               value={scope}
               onChange={(e) => setScope(e.target.value as "internal" | "external")}
             >
-              <option value="internal">Internal (App Updates)</option>
-              <option value="external">External (Blogs &amp; Case Studies)</option>
+              <option value="internal">Product Updates</option>
+              <option value="external">Marketing Insights (Blogs &amp; Case Studies)</option>
             </select>
           </div>
           <div className="pp-field">
@@ -132,8 +132,8 @@ export default function AdminCmsPage() {
           <div className="pp-field">
             <label>
               {scope === "external"
-                ? "Blog / Case Study Content (Rich Text Editor)"
-                : "App Update Details"}
+                ? "Marketing Insight Content (Rich Text Editor)"
+                : "Product Update Details"}
             </label>
             {scope === "external" ? (
               <RichTextEditor value={body} onChange={setBody} />
@@ -174,7 +174,7 @@ export default function AdminCmsPage() {
             <div>
               <p style={{ fontWeight: 700 }}>{item.title}</p>
               <p className="pp-dim">
-                {item.scope === "internal" ? "Internal Update" : "External Blog / Case Study"} ·{" "}
+                {item.scope === "internal" ? "Product Update" : "Marketing Insight"} ·{" "}
                 {item.is_published ? "Published" : "Draft"}
               </p>
             </div>

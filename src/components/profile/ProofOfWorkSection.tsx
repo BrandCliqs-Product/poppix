@@ -90,7 +90,7 @@ export function ProofOfWorkSection({
       <div className="pp-between">
         <h2 style={{ fontSize: "1.05rem", display: "flex", alignItems: "center", gap: "0.45rem" }}>
           <Rocket className="icon" style={{ color: "var(--lime)" }} />
-          Proof of Work
+          Campaign Highlights
         </h2>
         {editable && (
           <button
@@ -153,7 +153,7 @@ export function ProofOfWorkSection({
       )}
 
       {items.length === 0 ? (
-        <p className="pp-dim">No campaign proof of work added yet.</p>
+        <p className="pp-dim">Showcase your first campaign and its results.</p>
       ) : (
         <div style={{ display: "grid", gap: "0.75rem" }}>
           {items.map((item) => (

@@ -8,7 +8,6 @@ import {
   Lightbulb,
   MessageSquare,
   Search,
-  Settings,
   ShieldCheck,
   User,
   Users,
@@ -94,26 +93,6 @@ export function TopNav({
                 </Link>
               );
             })}
-
-            <Link
-              href="/profile"
-              className={`pp-nav-tab ${
-                pathname.startsWith("/profile") ? "active" : ""
-              }`}
-            >
-              <User />
-              <span>Me</span>
-            </Link>
-
-            <Link
-              href="/settings"
-              className={`pp-nav-tab ${
-                pathname.startsWith("/settings") ? "active" : ""
-              }`}
-            >
-              <Settings />
-              <span>Settings</span>
-            </Link>
 
             {profile?.role === "super_admin" && (
               <Link

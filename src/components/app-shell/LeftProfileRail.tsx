@@ -89,6 +89,15 @@ export function LeftProfileRail({ profile }: { profile: Profile | null }) {
         <Settings className="icon" style={{ color: "var(--lime)" }} />
         Settings
       </Link>
+
+      <Link
+        href="/profile"
+        className="pp-card pp-card-hover pp-row-gap"
+        style={{ fontSize: "0.88rem", fontWeight: 600 }}
+      >
+        <User className="icon" style={{ color: "var(--lime)" }} />
+        Me
+      </Link>
     </aside>
   );
 }

@@ -66,19 +66,17 @@ export function HeroSection() {
 
       <div className="container hero-inner">
         <div className="hero-copy">
-          <p className="pill reveal">{HERO_COPY.welcome}</p>
+          {/* <p className="pill reveal">{HERO_COPY.welcome}</p> */}
           <h1 className="hero-title reveal">
             {HERO_COPY.taglineA}
             <br />
             <span className="lime-text">{HERO_COPY.taglineB}</span>
           </h1>
-          <p className="hero-lead reveal">
-            {HERO_COPY.message} <strong>{HERO_COPY.ask}</strong>
-          </p>
           <p className="hero-sub reveal">
             One home for <span className="type-word">{typedWord}</span>
             <span className="caret" aria-hidden="true" /> and everyone else in
-            the marketing world, to connect, create and share.
+            the marketing world, to connect, create, collaborate and turn big
+            ideas into bigger possibilities.
           </p>
           <div className="hero-ctas reveal">
             <PlaceholderLink

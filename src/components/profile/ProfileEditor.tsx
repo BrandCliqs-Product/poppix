@@ -160,6 +160,7 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
         onUpload={uploadMedia}
       />
       <div style={{ padding: "0 1.25rem 1.5rem" }}>
+        <h1 style={{ fontSize: "1.15rem", marginBottom: "0.85rem" }}>Profile Details</h1>
         <ErrorBanner message={error} />
         <ErrorBanner message={success} type="success" />
         <form className="pp-form" onSubmit={handleSave}>

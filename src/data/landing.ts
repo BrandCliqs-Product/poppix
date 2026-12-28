@@ -4,7 +4,7 @@ export const LINKS = {
   getApp: null as string | null,
   login: "/login",
   signup: "/signup",
-  careers: null as string | null,
+  careers: "/careers",
 };
 
 export const NAV_ITEMS: NavItem[] = [

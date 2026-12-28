@@ -20,7 +20,11 @@ export async function POST(request: Request) {
     const parsed = contactSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { ok: false, message: parsed.error.issues[0]?.message || "Invalid input." },
+        {
+          ok: false,
+          message:
+            parsed.error.issues[0]?.message || "Please check your details.",
+        },
         { status: 400 }
       );
     }
@@ -30,7 +34,8 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           ok: false,
-          message: "Our contact service is still being connected. Please check back soon.",
+          message:
+            "Our contact service is temporarily unavailable. Please email hello@poppixai.com.",
         },
         { status: 503 }
       );

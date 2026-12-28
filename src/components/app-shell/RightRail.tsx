@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Lightbulb, Video } from "lucide-react";
-import { LEGAL_DOCS } from "@/data/legal";
+import { LEGAL_DOCS, LEGAL_SLUG_MAP } from "@/data/legal";
 import { SMM_LINKS } from "@/data/smm";
 
 export function RightRail() {
@@ -17,8 +17,7 @@ export function RightRail() {
           </Link>
         </div>
         <p className="pp-muted" style={{ fontSize: "0.84rem" }}>
-          Internal community trends &amp; external marketing signals curated by
-          Poppix.
+          Product updates &amp; marketing insights curated by Poppix.
         </p>
         <Link href="/insights" className="btn btn-outline" style={{ fontSize: "0.82rem", padding: "0.45rem 0.75rem" }}>
           Explore Insights <ArrowRight className="icon" />
@@ -63,7 +62,11 @@ export function RightRail() {
           style={{ gap: "0.55rem", paddingTop: "0.5rem", borderTop: "1px solid var(--border)" }}
         >
           {LEGAL_DOCS.slice(0, 5).map((doc) => (
-            <Link key={doc.slug} href={`/legal/${doc.slug}`} className="pp-dim">
+            <Link
+              key={doc.slug}
+              href={LEGAL_SLUG_MAP[doc.title] || `/${doc.slug}`}
+              className="pp-dim"
+            >
               {doc.title}
             </Link>
           ))}

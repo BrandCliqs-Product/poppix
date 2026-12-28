@@ -56,6 +56,8 @@ export function ContactSection() {
   const { contactSubject } = useLanding();
   const [values, setValues] = useState(INITIAL_FORM);
   const [touched, setTouched] = useState<Partial<Record<FormKey, boolean>>>({});
+  const [sending, setSending] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<{ name: string } | null>(null);
   const [lastSubjectKey, setLastSubjectKey] = useState<number | null>(null);
 
@@ -105,8 +107,9 @@ export function ContactSection() {
     "aria-describedby": `cf-${key}-err`,
   });
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     setTouched({ name: true, email: true, subject: true, message: true });
     const firstErrorKey = (Object.keys(VALIDATORS) as FormKey[]).find(
       (key) => errors[key]
@@ -122,12 +125,38 @@ export function ContactSection() {
       setSubmitted(null);
       return;
     }
-    setSubmitted({ name: values.name.trim().split(" ")[0] });
+
+    setSending(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      const json = (await res.json()) as { ok?: boolean; message?: string };
+      if (!res.ok || !json.ok) {
+        setSubmitError(
+          json.message || "Could not send your message. Please try again."
+        );
+        return;
+      }
+      const firstName = values.name.trim().split(" ")[0];
+      setValues(INITIAL_FORM);
+      setTouched({});
+      setSubmitted({ name: firstName });
+    } catch {
+      setSubmitError(
+        "Unable to send your message right now. Please email us at hello@poppixai.com."
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   const handleReset = () => {
     setValues(INITIAL_FORM);
     setTouched({});
+    setSubmitError(null);
     setSubmitted(null);
   };
 
@@ -142,13 +171,17 @@ export function ContactSection() {
             Let&apos;s <span className="lime-text">talk.</span>
           </h2>
           <p>
-            Questions, ideas or feedback about Poppix AI? Drop us a note.
+            Questions, ideas or feedback about Poppix AI? Drop us a note and
+            our team will get back to you.
           </p>
           <div className="contact-note">
             <Icon name="chat" />
             <p>
-              Our contact service is still being set up. You can fill in the
-              form now, but messages can&apos;t be sent yet.
+              Prefer email? Reach us directly at{" "}
+              <a href="mailto:hello@poppixai.com" style={{ color: "var(--lime)", fontWeight: 700 }}>
+                hello@poppixai.com
+              </a>
+              .
             </p>
           </div>
         </div>
@@ -233,8 +266,8 @@ export function ContactSection() {
           </p>
 
           <div className="form-actions">
-            <button type="submit" className="btn btn-primary btn-lg">
-              Submit <Icon name="arrow" />
+            <button type="submit" className="btn btn-primary btn-lg" disabled={sending}>
+              {sending ? "Sending..." : "Submit"} <Icon name="arrow" />
             </button>
             <button
               type="button"
@@ -245,6 +278,12 @@ export function ContactSection() {
             </button>
           </div>
 
+          {submitError && (
+            <p className="field-error" role="alert" style={{ marginTop: "0.75rem" }}>
+              {submitError}
+            </p>
+          )}
+
           <div
             className={`form-status ${submitted ? "show" : ""}`}
             role="status"
@@ -254,10 +293,9 @@ export function ContactSection() {
               <>
                 <Icon name="check" strokeWidth={2.4} />
                 <p>
-                  Thanks, {submitted.name}! Your message looks good, but our
-                  contact service isn&apos;t connected yet, so it{" "}
-                  <strong>hasn&apos;t been sent</strong>. Please check back
-                  soon.
+                  Thanks, {submitted.name}! Your message has been sent to{" "}
+                  <strong>hello@poppixai.com</strong>. We&apos;ll get back to
+                  you soon.
                 </p>
               </>
             )}

@@ -90,7 +90,7 @@ export function ToolStackSection({
       <div className="pp-between">
         <h2 style={{ fontSize: "1.05rem", display: "flex", alignItems: "center", gap: "0.45rem" }}>
           <Wrench className="icon" style={{ color: "var(--lime)" }} />
-          Tool Stack
+          Marketing Toolkit
         </h2>
         {editable && (
           <button
@@ -153,7 +153,7 @@ export function ToolStackSection({
       )}
 
       {items.length === 0 ? (
-        <p className="pp-dim">No tools added yet.</p>
+        <p className="pp-dim">Add the tools you use to run campaigns.</p>
       ) : (
         <div className="pp-row-gap" style={{ gap: "0.55rem" }}>
           {items.map((tool) => (

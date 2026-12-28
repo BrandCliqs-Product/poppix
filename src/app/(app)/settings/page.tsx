@@ -1,43 +1,19 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { KeyRound, Loader2, LogOut, ShieldBan, UserCheck } from "lucide-react";
+import { KeyRound, Loader2, LogOut } from "lucide-react";
 import { ErrorBanner } from "@/components/ui/ErrorBanner";
 import { toFriendlyError } from "@/lib/errors/errorMap";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
-
-interface BlockedRow {
-  id: string;
-  blocked_id: string;
-  blocked?: { full_name: string; username: string | null };
-}
 
 export default function SettingsPage() {
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [saving, setSaving] = useState(false);
-  const [blocked, setBlocked] = useState<BlockedRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-
-  useEffect(() => {
-    const loadBlocked = async () => {
-      const supabase = createSupabaseBrowserClient();
-      if (!supabase) return;
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) return;
-      const { data } = await supabase
-        .from("blocked_users")
-        .select("id, blocked_id, blocked:profiles!blocked_users_blocked_id_fkey(full_name, username)")
-        .eq("blocker_id", user.id);
-      if (data) setBlocked(data as unknown as BlockedRow[]);
-    };
-    loadBlocked();
-  }, []);
 
   const handlePasswordChange = async (e: FormEvent) => {
     e.preventDefault();
@@ -73,21 +49,6 @@ export default function SettingsPage() {
       setError(toFriendlyError(err));
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handleUnblock = async (id: string) => {
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
-    const prev = blocked;
-    setBlocked((b) => b.filter((row) => row.id !== id));
-    const { error: delErr } = await supabase
-      .from("blocked_users")
-      .delete()
-      .eq("id", id);
-    if (delErr) {
-      setBlocked(prev);
-      setError(toFriendlyError(delErr));
     }
   };
 
@@ -137,39 +98,6 @@ export default function SettingsPage() {
             </button>
           </div>
         </form>
-      </div>
-
-      <div className="pp-card" style={{ display: "grid", gap: "0.85rem" }}>
-        <h2 style={{ fontSize: "1rem", display: "flex", alignItems: "center", gap: "0.45rem" }}>
-          <ShieldBan className="icon" style={{ color: "var(--lime)" }} />
-          Blocked Members
-        </h2>
-        {blocked.length === 0 ? (
-          <p className="pp-dim">You haven&apos;t blocked any members.</p>
-        ) : (
-          <ul style={{ display: "grid", gap: "0.6rem" }}>
-            {blocked.map((row) => (
-              <li
-                key={row.id}
-                className="pp-between"
-                style={{
-                  padding: "0.65rem 0.85rem",
-                  background: "var(--bg-alt)",
-                  borderRadius: "var(--radius-sm)",
-                }}
-              >
-                <span>{row.blocked?.full_name || "Blocked User"}</span>
-                <button
-                  className="btn btn-outline"
-                  style={{ fontSize: "0.8rem", padding: "0.35rem 0.7rem" }}
-                  onClick={() => handleUnblock(row.id)}
-                >
-                  <UserCheck className="icon" /> Unblock
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
 
       <div className="pp-card pp-between">

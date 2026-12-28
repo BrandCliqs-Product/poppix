@@ -17,7 +17,7 @@ export function InsightsClient({ items }: { items: InsightItem[] }) {
           className={`pp-tab ${tab === "internal" ? "active" : ""}`}
           onClick={() => setTab("internal")}
         >
-          Internal (App Updates)
+          Product Updates
         </button>
         <button
           role="tab"
@@ -25,7 +25,7 @@ export function InsightsClient({ items }: { items: InsightItem[] }) {
           className={`pp-tab ${tab === "external" ? "active" : ""}`}
           onClick={() => setTab("external")}
         >
-          External (Blogs &amp; Case Studies)
+          Marketing Insights
         </button>
       </div>
 
@@ -33,11 +33,11 @@ export function InsightsClient({ items }: { items: InsightItem[] }) {
         <div className="pp-card pp-empty">
           <Lightbulb className="icon pp-empty-icon" />
           <h3>
-            No {tab === "internal" ? "app updates" : "blogs or case studies"} yet
+            No {tab === "internal" ? "product updates" : "marketing insights"} yet
           </h3>
           <p className="pp-muted">
             {tab === "internal"
-              ? "Normal Poppix app updates published by the admin team will appear here."
+              ? "Poppix product updates published by the admin team will appear here."
               : "Marketing blogs and case studies published by the admin team will appear here."}
           </p>
         </div>
@@ -46,7 +46,7 @@ export function InsightsClient({ items }: { items: InsightItem[] }) {
           <article key={item.id} className="pp-card" style={{ display: "grid", gap: "0.65rem" }}>
             <div className="pp-between">
               <span className="pp-pill">
-                {item.scope === "internal" ? "App Update" : "Blog / Case Study"}
+                {item.scope === "internal" ? "Product Update" : "Marketing Insight"}
               </span>
               <span className="pp-dim">
                 {new Date(item.created_at).toLocaleDateString()}
