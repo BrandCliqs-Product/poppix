@@ -56,18 +56,17 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data } = await supabase.auth.getClaims();
+  const hasUser = Boolean(data?.claims?.sub);
 
-  if (isProtected && !user) {
+  if (isProtected && !hasUser) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  if (isAuthPage && user) {
+  if (isAuthPage && hasUser) {
     const feedUrl = request.nextUrl.clone();
     feedUrl.pathname = "/feed";
     return NextResponse.redirect(feedUrl);

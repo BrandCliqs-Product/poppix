@@ -35,26 +35,25 @@ export const getSessionContext = cache(async (): Promise<{
     };
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const userId = claimsData?.claims?.sub;
 
-  if (!user) {
+  if (!userId) {
     redirect("/login");
   }
 
   const [{ data: profile }, { count: unreadCount }, { count: pendingCount }] =
     await Promise.all([
-      supabase.from("profiles").select("*").eq("id", user.id).single(),
+      supabase.from("profiles").select("*").eq("id", userId).single(),
       supabase
         .from("messages")
         .select("id", { count: "exact", head: true })
-        .neq("sender_id", user.id)
+        .neq("sender_id", userId)
         .is("read_at", null),
       supabase
         .from("connections")
         .select("id", { count: "exact", head: true })
-        .eq("addressee_id", user.id)
+        .eq("addressee_id", userId)
         .eq("status", "pending"),
     ]);
 
@@ -65,7 +64,7 @@ export const getSessionContext = cache(async (): Promise<{
 
   return {
     configured: true,
-    userId: user.id,
+    userId,
     profile: (profile as Profile) || null,
     unreadMessages: unreadCount || 0,
     pendingRequests: pendingCount || 0,
