@@ -1,19 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import type { IconName } from "@/data/types";
+import { SMM_LINKS } from "@/data/smm";
 import { BrandMark } from "../ui/BrandMark";
-import { Icon } from "../ui/Icon";
-import { SocialIcons } from "../ui/SocialIcons";
-
-const CHANNELS: { icon: IconName; label: string }[] = [
-  { icon: "play", label: "Video" },
-  { icon: "camera", label: "Photo" },
-  { icon: "chat", label: "Messaging" },
-  { icon: "share", label: "Sharing" },
-  { icon: "megaphone", label: "Campaigns" },
-  { icon: "users", label: "Communities" },
-];
+import { BRAND_SVGS } from "../ui/SocialIcons";
 
 const RADIUS = 38;
 
@@ -25,8 +15,8 @@ export function SmmConnectPreview() {
       prev.includes(idx) ? prev.filter((item) => item !== idx) : [...prev, idx]
     );
 
-  const coords = CHANNELS.map((_, idx) => {
-    const angle = (Math.PI * 2 * idx) / CHANNELS.length - Math.PI / 2;
+  const coords = SMM_LINKS.map((_, idx) => {
+    const angle = (Math.PI * 2 * idx) / SMM_LINKS.length - Math.PI / 2;
     return {
       x: 50 + RADIUS * Math.cos(angle),
       y: 50 + RADIUS * Math.sin(angle),
@@ -53,28 +43,38 @@ export function SmmConnectPreview() {
           <BrandMark />
         </div>
 
-        {CHANNELS.map((ch, idx) => (
+        {SMM_LINKS.map((smm, idx) => (
           <button
-            key={ch.label}
+            key={smm.name}
             className={`hub-node ${lit.includes(idx) ? "on" : ""}`}
             style={{ left: `${coords[idx].x}%`, top: `${coords[idx].y}%` }}
             onClick={() => toggle(idx)}
             aria-pressed={lit.includes(idx)}
-            aria-label={`${ch.label} channel`}
+            aria-label={`${smm.name} channel`}
           >
-            <Icon name={ch.icon} />
-            <span className="hub-label">{ch.label}</span>
+            <svg
+              className="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              {BRAND_SVGS[smm.name]}
+            </svg>
+            <span className="hub-label">
+              {smm.name === "X (Twitter)" ? "X" : smm.name}
+            </span>
           </button>
         ))}
       </div>
 
       <p className="smm-caption">
-        Tap a channel to light it up · <strong>{lit.length}</strong> of{" "}
-        {CHANNELS.length} lit
+        Tap a social channel to light it up · <strong>{lit.length}</strong> of{" "}
+        {SMM_LINKS.length} lit
       </p>
-      <div style={{ display: "grid", placeItems: "center" }}>
-        <SocialIcons size={15} />
-      </div>
     </div>
   );
 }

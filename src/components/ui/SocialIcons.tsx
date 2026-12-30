@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { SMM_LINKS } from "@/data/smm";
 
-const BRAND_SVGS: Record<string, ReactNode> = {
+export const BRAND_SVGS: Record<string, ReactNode> = {
   Instagram: (
     <>
       <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />

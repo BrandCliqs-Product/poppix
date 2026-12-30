@@ -120,6 +120,7 @@ export function ConnectClient({
     const q = query.toLowerCase();
     return (
       m.full_name.toLowerCase().includes(q) ||
+      (m.username || "").toLowerCase().includes(q) ||
       (m.headline || "").toLowerCase().includes(q) ||
       (m.marketing_role || "").toLowerCase().includes(q)
     );
@@ -154,7 +155,12 @@ export function ConnectClient({
                     {(member.full_name || "P").slice(0, 1).toUpperCase()}
                   </div>
                   <div>
-                    <p style={{ fontWeight: 700, fontSize: "0.92rem" }}>{member.full_name}</p>
+                    <p style={{ fontWeight: 700, fontSize: "0.92rem" }}>
+                      {member.full_name}{" "}
+                      {member.username && (
+                        <span className="pp-dim">@{member.username}</span>
+                      )}
+                    </p>
                     <p className="pp-dim">{member.headline || member.marketing_role}</p>
                   </div>
                 </Link>
@@ -232,6 +238,11 @@ export function ConnectClient({
                     <p style={{ fontWeight: 700, fontSize: "0.94rem" }}>
                       {m.full_name || "Poppix Member"}
                     </p>
+                    {m.username && (
+                      <p className="pp-dim" style={{ fontSize: "0.78rem" }}>
+                        @{m.username}
+                      </p>
+                    )}
                     <p className="pp-dim" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {m.headline || m.marketing_role}
                     </p>
