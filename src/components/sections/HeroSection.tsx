@@ -84,7 +84,7 @@ export function HeroSection() {
               name="Sign Up"
               className="btn btn-primary btn-lg"
             >
-              Join Poppix <Icon name="arrow" />
+              Join Poppix Free <Icon name="arrow" />
             </PlaceholderLink>
             <PlaceholderLink
               href={LINKS.getApp}

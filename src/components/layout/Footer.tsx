@@ -7,6 +7,7 @@ import { LINKS } from "@/data/landing";
 import { LEGAL_SLUG_MAP } from "@/data/legal";
 import { BrandLogo } from "../ui/BrandLogo";
 import { PlaceholderLink } from "../ui/PlaceholderLink";
+import { SocialIcons } from "../ui/SocialIcons";
 
 const PLACEHOLDER_URLS: Record<string, string | null> = {
   "Sign Up": LINKS.signup,
@@ -36,6 +37,7 @@ export function Footer() {
               <br />
               <span className="lime-text">Where marketers pop.</span>
             </p>
+            <SocialIcons size={16} />
           </div>
 
           {Object.entries(FOOTER_COLUMNS).map(([heading, items]) => (

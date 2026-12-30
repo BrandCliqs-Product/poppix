@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { IconName } from "@/data/types";
 import { BrandMark } from "../ui/BrandMark";
 import { Icon } from "../ui/Icon";
+import { SocialIcons } from "../ui/SocialIcons";
 
 const CHANNELS: { icon: IconName; label: string }[] = [
   { icon: "play", label: "Video" },
@@ -71,6 +72,9 @@ export function SmmConnectPreview() {
         Tap a channel to light it up · <strong>{lit.length}</strong> of{" "}
         {CHANNELS.length} lit
       </p>
+      <div style={{ display: "grid", placeItems: "center" }}>
+        <SocialIcons size={15} />
+      </div>
     </div>
   );
 }
