@@ -1,7 +1,7 @@
 export const PRIVACY_PART_1: string[] = [
   "poppix ai Privacy Policy",
-  "Effective Date: [Insert Date]",
-  "Last Updated: [Insert Date]",
+  "Effective Date: 1st Jan 2027",
+  "Last Updated: 1st Jan 2027",
   "Your Privacy Matters",
   "At poppix ai, your privacy and trust matter to us.",
   "poppix ai is a professional community built exclusively around the marketing ecosystem. Our platform brings together marketing professionals, employees, entrepreneurs, business owners, creators, freelancers, agencies and brands to connect, collaborate, share knowledge and discover opportunities.",

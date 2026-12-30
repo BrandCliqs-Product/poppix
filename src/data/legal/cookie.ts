@@ -1,7 +1,7 @@
 export const COOKIE_LINES: string[] = [
   "POPPix Cookie Policy",
-  "Effective Date: [Insert Date]",
-  "Last Updated: [Insert Date]",
+  "Effective Date: 1st Jan 2027",
+  "Last Updated: 1st Jan 2027",
   "1. Introduction",
   "Welcome to POPPix.",
   "This Cookie Policy explains how POPPix uses cookies and similar technologies when you visit or use our website, applications, and related services.",
@@ -137,5 +137,5 @@ export const COOKIE_LINES: string[] = [
   "Support Email: [Insert Support Email]",
   "Website: [Insert POPPix Website URL]",
   "Registered Address: [Insert Business Address]",
-  "Last updated: [Insert Date]"
+  "Last updated: 1st Jan 2027"
 ];

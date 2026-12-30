@@ -74,3 +74,11 @@ export async function getSessionContext(): Promise<{
     pendingRequests: pendingCount || 0,
   };
 }
+
+export async function requireSuperAdmin() {
+  const ctx = await getSessionContext();
+  if (ctx.configured && ctx.profile?.role !== "super_admin") {
+    redirect("/admin");
+  }
+  return ctx;
+}

@@ -94,7 +94,8 @@ export function TopNav({
               );
             })}
 
-            {profile?.role === "super_admin" && (
+            {(profile?.role === "super_admin" ||
+              profile?.role === "sub_admin") && (
               <Link
                 href="/admin"
                 className={`pp-nav-tab ${

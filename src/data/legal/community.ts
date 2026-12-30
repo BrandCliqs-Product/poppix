@@ -99,5 +99,5 @@ export const COMMUNITY_LINES: string[] = [
   "Need Help or Want to Report Something?",
   "Contact us at: [Insert Support Email]",
   "Website: [Insert POPPix Website URL]",
-  "Last updated: [Insert Date]"
+  "Last updated: 1st Jan 2027"
 ];

@@ -1,7 +1,9 @@
 import { Flag } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { requireSuperAdmin } from "@/services/session";
 
 export default async function AdminModerationPage() {
+  await requireSuperAdmin();
   const supabase = await createSupabaseServerClient();
   const { data } = supabase
     ? await supabase

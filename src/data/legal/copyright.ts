@@ -1,7 +1,7 @@
 export const COPYRIGHT_LINES: string[] = [
   "POPPix Copyright Policy",
-  "Effective Date: [Insert Date]",
-  "Last Updated: [Insert Date]",
+  "Effective Date: 1st Jan 2027",
+  "Last Updated: 1st Jan 2027",
   "1. Introduction",
   "Welcome to POPPix.",
   "This Copyright Policy explains how copyright and intellectual property rights apply to content shared, uploaded, published, or displayed on the POPPix platform.",

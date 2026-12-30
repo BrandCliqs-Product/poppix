@@ -1,7 +1,7 @@
 export const TERMS_LINES: string[] = [
   "POPPix AI – Terms of Service",
-  "Effective Date: [Insert Date]",
-  "Last Updated: [Insert Date]",
+  "Effective Date: 1st Jan 2027",
+  "Last Updated: 1st Jan 2027",
   "1. Introduction",
   "Welcome to POPPix AI.",
   "POPPIX AI is a professional community and networking platform designed to bring together the marketing ecosystem, including marketing professionals, creators, entrepreneurs, founders, brands, businesses, agencies, freelancers, consultants, and other industry participants.",

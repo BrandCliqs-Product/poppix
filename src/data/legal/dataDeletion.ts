@@ -1,7 +1,7 @@
 export const DATA_DELETION_LINES: string[] = [
   "POPPix Data Deletion Policy",
-  "Effective Date: [Insert Date]",
-  "Last Updated: [Insert Date]",
+  "Effective Date: 1st Jan 2027",
+  "Last Updated: 1st Jan 2027",
   "1. Introduction",
   "At POPPix, we respect your privacy and your right to control your personal information.",
   "This Data Deletion Policy explains how members can request deletion of their POPPix accounts and associated personal information, how we process deletion requests, and how long certain information may be retained.",
@@ -110,5 +110,5 @@ export const DATA_DELETION_LINES: string[] = [
   "Support Email: [Insert Support Email]",
   "Website: [Insert POPPix Website URL]",
   "Registered Address: [Insert Business Address]",
-  "Last updated: [Insert Date]"
+  "Last updated: 1st Jan 2027"
 ];
