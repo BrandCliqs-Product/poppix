@@ -21,7 +21,19 @@ export async function proxy(request: NextRequest) {
   const { url, publishableKey, isConfigured } = getSupabasePublicEnv();
   const pathname = request.nextUrl.pathname;
 
-  if (!isConfigured) {
+  const isProtected = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p));
+  const isAuthPage = AUTH_ROUTES.some((p) => pathname.startsWith(p));
+
+  // Skip Supabase Auth network round-trip on public pages (/, /careers, /legal, /post/[id], etc.)
+  if (!isConfigured || (!isProtected && !isAuthPage)) {
+    return NextResponse.next();
+  }
+
+  // On auth pages (/login, /signup), skip getUser() if no Supabase session cookie exists
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+  if (isAuthPage && !hasAuthCookie) {
     return NextResponse.next();
   }
 
@@ -47,9 +59,6 @@ export async function proxy(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  const isProtected = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p));
-  const isAuthPage = AUTH_ROUTES.some((p) => pathname.startsWith(p));
 
   if (isProtected && !user) {
     const loginUrl = request.nextUrl.clone();

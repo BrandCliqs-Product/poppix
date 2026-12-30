@@ -1,16 +1,17 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types/app";
 
-export async function getSessionContext(): Promise<{
+export const getSessionContext = cache(async (): Promise<{
   configured: boolean;
   userId: string | null;
   profile: Profile | null;
   unreadMessages: number;
   pendingRequests: number;
-}> {
+}> => {
   await connection();
   const { isConfigured } = getSupabasePublicEnv();
   if (!isConfigured) {
@@ -42,29 +43,25 @@ export async function getSessionContext(): Promise<{
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single();
+  const [{ data: profile }, { count: unreadCount }, { count: pendingCount }] =
+    await Promise.all([
+      supabase.from("profiles").select("*").eq("id", user.id).single(),
+      supabase
+        .from("messages")
+        .select("id", { count: "exact", head: true })
+        .neq("sender_id", user.id)
+        .is("read_at", null),
+      supabase
+        .from("connections")
+        .select("id", { count: "exact", head: true })
+        .eq("addressee_id", user.id)
+        .eq("status", "pending"),
+    ]);
 
   if (profile?.is_banned) {
     await supabase.auth.signOut();
     redirect("/login?error=Your+account+has+been+suspended.");
   }
-
-  const [{ count: unreadCount }, { count: pendingCount }] = await Promise.all([
-    supabase
-      .from("messages")
-      .select("id", { count: "exact", head: true })
-      .neq("sender_id", user.id)
-      .is("read_at", null),
-    supabase
-      .from("connections")
-      .select("id", { count: "exact", head: true })
-      .eq("addressee_id", user.id)
-      .eq("status", "pending"),
-  ]);
 
   return {
     configured: true,
@@ -73,7 +70,7 @@ export async function getSessionContext(): Promise<{
     unreadMessages: unreadCount || 0,
     pendingRequests: pendingCount || 0,
   };
-}
+});
 
 export async function requireSuperAdmin() {
   const ctx = await getSessionContext();
